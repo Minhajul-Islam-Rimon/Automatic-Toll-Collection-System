@@ -59,56 +59,186 @@ function AdminPage() {
     window.location.href = '/admin/login';
   };
 
+  
+// Styles
+  const styles = {
+    wrapper: {
+      maxWidth: 1100,
+      margin: '0 auto',
+      background: '#fff',
+      minHeight: '92vh',
+      position: 'relative',
+      padding: '40px 0 50px 0',
+      boxSizing: 'border-box'
+    },
+    logoutBtn: {
+      position: 'absolute',
+      top: 18,
+      right: 34,
+      background: '#fff',
+      color: '#111',
+      border: '2px solid #888',
+      padding: '0.6rem 2.2rem',
+      fontWeight: 600,
+      borderRadius: 6,
+      cursor: 'pointer',
+      zIndex: 5
+    },
+    heading: {
+      textAlign: 'center',
+      fontSize: '2.3rem',
+      fontWeight: '700',
+      margin: 0,
+      marginTop: '8px',
+      marginBottom: '4px'
+    },
+    total: {
+      textAlign: 'center',
+      fontSize: '1.11rem',
+      margin: 0,
+      marginBottom: '22px',
+      fontWeight: 400,
+    },
+    formWrapper: {
+      width: '100%',
+      overflowX: 'auto',
+      margin: '0 auto 26px auto'
+    },
+    manualTollForm: {
+      display: 'flex',
+      gap: '10px',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: 650,
+      margin: '0 auto'
+    },
+    input: {
+      height: 38,
+      fontSize: 16,
+      padding: '0 14px',
+      border: '1px solid #999',
+      borderRadius: 4,
+      minWidth: 180,
+      outline: 'none'
+    },
+    dateInput: {
+      height: 38,
+      fontSize: 16,
+      minWidth: 180,
+      border: '1px solid #999',
+      borderRadius: 4,
+      padding: '0 10px'
+    },
+    recordBtn: {
+      height: 40,
+      minWidth: 150,
+      fontSize: 15,
+      fontWeight: 700,
+      background: '#fff',
+      border: '2px solid #111',
+      borderRadius: 6,
+      cursor: 'pointer'
+    },
+    logsTitle: {
+      marginTop: 26,
+      textAlign: 'center',
+      fontSize: '1.12rem',
+      fontWeight: 'bold'
+    },
+    tableScroll: {
+      width: '100%',
+      maxWidth: '790px',
+      margin: '18px auto 0 auto',
+      overflowX: 'auto',
+      background: '#fff'
+    },
+    table: {
+      borderCollapse: 'collapse',
+      minWidth: 750,
+      width: '100%',
+      fontSize: '0.97rem',
+      background: '#fff'
+    },
+    th: {
+      border: '1px solid #888',
+      background: '#f8f8f8',
+      fontWeight: 'bold',
+      padding: '7px 0'
+    },
+    td: {
+      border: '1px solid #aaa',
+      textAlign: 'center',
+      padding: '6px 0'
+    }
+  };
+
   return (
-    <div>
-      <h2>Admin Dashboard</h2>
-      <button onClick={handleLogout} style={{ float: 'right' }}>Logout</button>
-      <p>Total Toll Collected: ₹{totalToll}</p>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div style={styles.wrapper}>
+      {/* Logout Button Absolutely Top-Right */}
+      <button style={styles.logoutBtn} onClick={handleLogout}>Logout</button>
 
-      <h3>Vehicle Logs</h3>
-      <table border="1">
-        <thead>
-          <tr>
-            <th>Vehicle No</th>
-            <th>Amount</th>
-            <th>Time</th>
-          </tr>
-        </thead>
-        <tbody>
-          {vehicleLogs.map((log, index) => (
-            <tr key={index}>
-              <td>{log.vehicleNo}</td>
-              <td>₹{log.amount}</td>
-              <td>{log.time}</td>
+      {/* Heading and Toll */}
+      <div style={styles.heading}>Admin Dashboard</div>
+      <div style={styles.total}>Total Toll Collected: ₹{totalToll}</div>
+      {error && <p style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
+
+      {/* Manual Toll Form */}
+      <div style={{ textAlign: 'center', margin: '25px 0 10px 0', fontWeight: 700, fontSize: '1.08rem' }}>
+        Record Manual Toll
+      </div>
+      <div style={styles.formWrapper}>
+        <form style={styles.manualTollForm} onSubmit={handleManualTollSubmit}>
+          <input
+            type="text"
+            placeholder="Vehicle No"
+            style={styles.input}
+            value={manualToll.vehicleNo}
+            onChange={(e) => setManualToll({ ...manualToll, vehicleNo: e.target.value })}
+            required
+          />
+          <input
+            type="number"
+            placeholder="Amount"
+            style={styles.input}
+            value={manualToll.amount}
+            onChange={(e) => setManualToll({ ...manualToll, amount: e.target.value })}
+            required
+          />
+          <DatePicker
+            selected={selectedDate}
+            onChange={date => setSelectedDate(date)}
+            showTimeSelect
+            dateFormat="Pp"
+            placeholderText="Select date and time"
+            customInput={<input style={styles.dateInput} />}
+            required
+          />
+          <button type="submit" style={styles.recordBtn}>Record Manual Toll</button>
+        </form>
+      </div>
+
+      {/* Vehicle Logs */}
+      <div style={styles.logsTitle}>Vehicle Logs</div>
+      <div style={styles.tableScroll}>
+        <table style={styles.table}>
+          <thead>
+            <tr>
+              <th style={styles.th}>Vehicle No</th>
+              <th style={styles.th}>Amount</th>
+              <th style={styles.th}>Time</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <h3>Record Manual Toll</h3>
-      <form onSubmit={handleManualTollSubmit}>
-        <input
-          type="text"
-          placeholder="Vehicle No"
-          value={manualToll.vehicleNo}
-          onChange={(e) => setManualToll({ ...manualToll, vehicleNo: e.target.value })}
-        />
-        <input
-          type="number"
-          placeholder="Amount"
-          value={manualToll.amount}
-          onChange={(e) => setManualToll({ ...manualToll, amount: e.target.value })}
-        />
-        <DatePicker
-          selected={selectedDate}
-          onChange={(date) => setSelectedDate(date)}
-          showTimeSelect
-          dateFormat="Pp"
-          placeholderText="Select date and time"
-        />
-        <button type="submit">Record Manual Toll</button>
-      </form>
+          </thead>
+          <tbody>
+            {vehicleLogs.map((log, index) => (
+              <tr key={index}>
+                <td style={styles.td}>{log.vehicleNo}</td>
+                <td style={styles.td}>₹{log.amount}</td>
+                <td style={styles.td}>{log.time}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
